@@ -1,6 +1,6 @@
 use strict;
 use warnings;
-use Test::More tests => 31;
+use Test::More tests => 33;
 use Test::Exception;
 use Test::Deep;
 use File::Temp qw(tempdir);
@@ -365,6 +365,16 @@ subtest 'getting experiment name from runParameters' => sub {
     roles   => [qw/npg_tracking::illumina::run::long_info/])->new_object();
   cmp_ok ( $long_info->surface_count, '==', 1, 'surface_count');
   is ($long_info->instrument_name, 'A00562', 'instrument name from RunInfo.xml');
+}
+
+#and a NovaSeqX single surface flowcell
+{
+  my $rfpath = q(t/data/long_info/nfs/sf20/ILorHSany_sf20/incoming/20261127_LH00210_0641_B253VNLLT3);
+  my $long_info = Moose::Meta::Class->create_anon_class(
+    methods => {"runfolder_path" => sub {$rfpath}},
+    roles   => [qw/npg_tracking::illumina::run::long_info/])->new_object();
+  cmp_ok ( $long_info->surface_count, '==', 1, 'surface_count');
+  is ($long_info->instrument_name, 'LH00210', 'instrument name from RunInfo.xml');
 }
 
 1;
