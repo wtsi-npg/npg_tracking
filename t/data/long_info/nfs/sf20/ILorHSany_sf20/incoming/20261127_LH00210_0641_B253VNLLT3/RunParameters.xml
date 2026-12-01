@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunParameters xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Side>B</Side>
+  <Application>NovaSeqXSeries Control Software</Application>
+  <SystemSuiteVersion>1.4.0.20115</SystemSuiteVersion>
+  <OutputFolder>//t/data/long_info/nfs/sf20/ILorHSany_sf20/incoming/20261127_LH00210_0641_B253VNLLT3</OutputFolder>
+  <CustomPrimerSelections>
+    <ReadOnePrimer>false</ReadOnePrimer>
+    <ReadTwoPrimer>false</ReadTwoPrimer>
+    <IndexOnePrimer>false</IndexOnePrimer>
+    <IndexTwoPrimer>false</IndexTwoPrimer>
+  </CustomPrimerSelections>
+  <CloudUploadMode>InstrumentPerformance</CloudUploadMode>
+  <RunSetupMode>Manual</RunSetupMode>
+  <SecondaryAnalysisMode>None</SecondaryAnalysisMode>
+  <InstrumentType>NovaSeqXPlus</InstrumentType>
+  <InstrumentSerialNumber>LH00210</InstrumentSerialNumber>
+  <RunId>20261127_LH00210_0641_B253VNLLT3</RunId>
+  <FlowCellName>NovaSeqXSeries B2</FlowCellName>
+  <FlowCellType>NovaSeqXSeriesB2</FlowCellType>
+  <ConsumableInfo>
+    <ConsumableInfo>
+      <SerialNumber>LC1250209-LS1</SerialNumber>
+      <LotNumber>1000033570</LotNumber>
+      <PartNumber>20101913</PartNumber>
+      <ExpirationDate>2028-07-11T00:00:00+01:00</ExpirationDate>
+      <Type>SampleTube</Type>
+      <Mode>3</Mode>
+      <Version>1.0</Version>
+      <Name>8 Lane</Name>
+    </ConsumableInfo>
+    <ConsumableInfo>
+      <SerialNumber>LC4788648-5B1</SerialNumber>
+      <LotNumber>21089255</LotNumber>
+      <PartNumber>20145604</PartNumber>
+      <ExpirationDate>2028-02-23T00:00:00Z</ExpirationDate>
+      <Type>Reagent</Type>
+      <Mode>2</Mode>
+      <Version>1.5</Version>
+      <Name>5B 100c</Name>
+    </ConsumableInfo>
+    <ConsumableInfo>
+      <SerialNumber>LC3005772-LI11</SerialNumber>
+      <LotNumber>18552362</LotNumber>
+      <PartNumber>20145922</PartNumber>
+      <ExpirationDate>2027-12-01T00:00:00Z</ExpirationDate>
+      <Type>Lyo</Type>
+      <Mode>17</Mode>
+      <Version>1.5</Version>
+      <Name />
+    </ConsumableInfo>
+    <ConsumableInfo>
+      <SerialNumber>BC1100104713-1</SerialNumber>
+      <LotNumber>21084399</LotNumber>
+      <PartNumber>20089853</PartNumber>
+      <ExpirationDate>2028-02-10T00:00:00Z</ExpirationDate>
+      <Type>Buffer</Type>
+      <Mode>3</Mode>
+      <Version>1.0</Version>
+      <Name>Universal</Name>
+    </ConsumableInfo>
+    <ConsumableInfo>
+      <SerialNumber>253VNLLT3</SerialNumber>
+      <LotNumber>21099118</LotNumber>
+      <PartNumber>20145626</PartNumber>
+      <ExpirationDate>2028-03-15T00:00:00Z</ExpirationDate>
+      <Type>FlowCell</Type>
+      <Mode>2</Mode>
+      <Version>1.0</Version>
+      <Name>5B</Name>
+    </ConsumableInfo>
+  </ConsumableInfo>
+  <PlannedReads>
+    <Read ReadName="Read1" Cycles="10" />
+    <Read ReadName="Index1" Cycles="8" />
+    <Read ReadName="Index2" Cycles="8" />
+    <Read ReadName="Read2" Cycles="112" />
+  </PlannedReads>
+  <SecondaryAnalysisInfo />
+  <DisableBclCopy>false</DisableBclCopy>
+  <RunCounter>641</RunCounter>
+  <RecipeName>5B Sequencing</RecipeName>
+  <RecipeVersion>5B-01.04.02</RecipeVersion>
+  <ExperimentName>53429</ExperimentName>
+</RunParameters>
