@@ -633,6 +633,8 @@ t/data/long_info/nfs/sf20/ILorHSany_sf20/incoming/180426_NV1_25723_A_H3W2VDSXX/R
 t/data/long_info/nfs/sf20/ILorHSany_sf20/incoming/180426_NV1_25723_A_H3W2VDSXX/RunParameters.xml
 t/data/long_info/nfs/sf20/ILorHSany_sf20/incoming/200303_A00562_0352_AHKFVLDRXX/RunInfo.xml
 t/data/long_info/nfs/sf20/ILorHSany_sf20/incoming/200303_A00562_0352_AHKFVLDRXX/RunParameters.xml
+t/data/long_info/nfs/sf20/ILorHSany_sf20/incoming/20261127_LH00210_0641_B253VNLLT3/RunInfo.xml
+t/data/long_info/nfs/sf20/ILorHSany_sf20/incoming/20261127_LH00210_0641_B253VNLLT3/RunParameters.xml  
 t/data/pipeline_config/default_config_absent/product_release.yml
 t/data/pipeline_config/study_config_absent/product_release.yml
 t/data/pipeline_config/study_config_present/product_release.yml
