@@ -1,5 +1,9 @@
 LIST OF CHANGES
 
+release 107.6.1 (2026-12-02)
+ - Update npg_tracking::illumina::run::long_info to support single surface
+   NovaSeqX flowcell type
+  
 release 107.6.0 (2026-11-19)
  - Update email template to use https url for seqqc
  - npg_samplesheet_generator script is extended to allow for generation of

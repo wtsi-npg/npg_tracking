@@ -639,6 +639,20 @@ sub _build_flowcell_mode {
   return _get_single_element_text($self->_run_params(), 'FlowCellMode');
 }
 
+=head2 flowcell_type
+
+=cut
+
+has q{flowcell_type} => (
+  isa        => 'Str',
+  is         => 'ro',
+  lazy_build => 1,
+);
+sub _build_flowcell_type {
+  my $self = shift;
+  return _get_single_element_text($self->_run_params(), 'FlowCellType');
+}
+
 =head2 sbs_consumable_version
 
 =cut
@@ -940,6 +954,9 @@ sub _build__runinfo_store {
     $self->_set_surface_count($fcl_el->getAttribute('SurfaceCount'));
     if ( $self->platform_NovaSeq() && $self->flowcell_mode() eq 'SP' ) {
       # NovaSeq SP flowcells only have one surface
+      $self->_set_surface_count(1);
+    } elsif ( $self->platform_NovaSeqX() && $self->flowcell_type() eq 'NovaSeqXSeriesB2' ) {
+      # NovaSeqX flowcells only have one surface
       $self->_set_surface_count(1);
     }
     my $ncol = $self->surface_count() * $fcl_el->getAttribute('SwathCount');
