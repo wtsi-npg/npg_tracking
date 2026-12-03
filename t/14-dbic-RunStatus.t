@@ -1,6 +1,6 @@
 use strict;
 use warnings;
-use Test::More tests => 18;
+use Test::More tests => 19;
 use Test::Exception;
 use t::dbic_util;
 
@@ -50,5 +50,39 @@ while ($i < $count) {
   ok($row->is_reportable(), qq{Status "$status" is reportable});
   $i++;
 }
+
+subtest 'reportable statuses depend on the platform' => sub {
+  plan tests => 7;
+
+  # Mutate the Run and RunStatus as required to check is_reportable
+  # Starting with already the Illumina run from above
+  my $run = $row->run;
+  my $archived_id = $schema->resultset( q{RunStatusDict} )->search(
+    {description => 'run archived'})->next()->id_run_status_dict();
+  my $qc_complete_id = $schema->resultset( q{RunStatusDict} )->search(
+    {description => 'qc complete'})->next()->id_run_status_dict();
+
+  $row->update({id_run_status_dict => $archived_id});
+  ok(!$row->is_reportable(), '"run archived" status is not reportable for Illumina run');
+
+  # Elembio and Ultima instruments should report when they reach 'run archived'
+  my @manufacturers = $schema->resultset( q{Manufacturer} )->search({
+    -or => [
+      {name => 'Element Biosciences'},
+      {name => 'Ultima Genomics'}
+    ]
+  })->all;
+  my @formats = map {$_->instrument_formats} @manufacturers;
+
+  for my $format (@formats) {
+    $run->update({id_instrument_format => $format->id_instrument_format});
+    $row->discard_changes();
+    my $manufacturer = $row->run->instrument_format->manufacturer->name;
+    $row->update({id_run_status_dict => $archived_id});
+    ok($row->is_reportable(), "run archived status is reportable for $manufacturer run");
+    $row->update({id_run_status_dict => $qc_complete_id});
+    ok(!$row->is_reportable(), "qc complete status is not reportable for $manufacturer run");
+  }
+};
 
 1;

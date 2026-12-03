@@ -6,13 +6,20 @@ use namespace::autoclean;
 use List::MoreUtils qw/uniq/;
 use Readonly;
 use Try::Tiny;
+use Carp;
 
 use st::api::lims;
 use npg::util::mailer;
 
 extends 'npg_tracking::report::event2subscribers';
 
-Readonly::Scalar my $MLWH_DRIVER_TYPE => q[ml_warehouse_fc_cache];
+Readonly::Scalar my $ILLUMINA => q[Illumina];
+Readonly::Scalar my $ULTIMAGEN => q[Ultima Genomics];
+Readonly::Hash   my %MLWH_DRIVER_TYPES => (
+  $ILLUMINA              => q[ml_warehouse_fc_cache],
+  q[Element Biosciences] => q[eseq_ml_warehouse],
+  $ULTIMAGEN             => q[useq_ml_warehouse],
+);
 
 our $VERSION = '0';
 
@@ -37,14 +44,24 @@ sub _build_lims {
     try {
       my $schema = $self->event_entity->result_source()->schema();
       my $run_row = $schema->resultset('Run')->find($id_run);
+      my $manufacturer = $run_row->instrument_format->manufacturer->name;
       my $ref = { id_run => $id_run };
       if ($self->event_entity->can('position')) {
         $ref->{'position'} = $self->event_entity->position();
+      } elsif ($manufacturer eq $ULTIMAGEN) {
+        # Ultima Genomics runs have no lanes. Children of a run-level
+        # object are plexes, which do not have position defined. Position 1
+        # makes the run itself the only 'lane'.
+        $ref->{'position'} = 1;
       }
       if ($self->_has_schema_mlwh()) {
-        $ref->{'id_flowcell_lims'} = $run_row->batch_id();
-        $ref->{'flowcell_barcode'} = $run_row->flowcell_id();
-        $ref->{'driver_type'}      = $MLWH_DRIVER_TYPE;
+        my $driver_type = $MLWH_DRIVER_TYPES{$manufacturer};
+        $driver_type or croak "No LIMS driver type for $manufacturer runs";
+        if ($manufacturer eq $ILLUMINA) {
+          $ref->{'id_flowcell_lims'} = $run_row->batch_id();
+          $ref->{'flowcell_barcode'} = $run_row->flowcell_id();
+        }
+        $ref->{'driver_type'}      = $driver_type;
         $ref->{'mlwh_schema'}      = $self->schema_mlwh();
       }
       # Fall back on some other driver type, for example,
@@ -169,6 +186,11 @@ npg_tracking::report::event2followers
  schema_mlwh attribute is not set, the driver type will not be specified when building
  this attribute. The st::api::lims object should then figure out itself what driver to use.
 
+ If the schema_mlwh attribute is set, the driver type is chosen according to the
+ instrument manufacturer: ml_warehouse_fc_cache for Illumina, eseq_ml_warehouse for
+ Element Biosciences and useq_ml_warehouse for Ultima Genomics runs. Since Ultima Genomics
+ runs have no lanes, for these runs a single object for position 1 is created.
+
 =head2 reports
 
 =head2 emit
@@ -204,6 +226,8 @@ npg_tracking::report::event2followers
 =item List::MoreUtils
 
 =item Try::Tiny
+
+=item Carp
 
 =item Readonly
 
