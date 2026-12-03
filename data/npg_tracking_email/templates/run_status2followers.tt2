@@ -13,6 +13,9 @@ Sequencing and default analysis for this run completed. Run is now pending manua
 [%- IF status_description == 'qc complete' -%]
 The manual QC review is complete and your data should now be available from iRODS (see https://ssg-confluence.internal.sanger.ac.uk/display/FARM/iRODS ).
 [%- END %]
+[%- IF status_description == 'run archived' -%]
+Sequencing data for this run has been archived and should now be available from iRODS (see https://ssg-confluence.internal.sanger.ac.uk/display/FARM/iRODS ).
+[%- END %]
 
 NPG page for the run:
 [% PROCESS urls.tt2 %][% npg_tracking_url %]/run/[% id_run %]

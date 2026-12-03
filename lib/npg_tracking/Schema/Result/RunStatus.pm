@@ -183,8 +183,16 @@ __PACKAGE__->belongs_to(
 # Created:       2010-04-08
 
 use List::MoreUtils qw/any/;
+use Readonly;
 
 our $VERSION = '0';
+
+# Run statuses reported to followers, per instrument manufacturer.
+Readonly::Hash my %REPORTABLE_STATUSES => (
+  'Illumina'            => ['qc review pending', 'qc complete'],
+  'Element Biosciences' => ['qc review pending', 'run archived'],
+  'Ultima Genomics'     => ['qc review pending', 'run archived'],
+);
 
 =head2 status_dict
 
@@ -224,7 +232,7 @@ sub summary {
   my $self = shift;
   return sprintf q[Run %i was assigned status "%s"],
     $self->id_run,
-    $self->description(); 
+    $self->description();
 }
 
 =head2 information
@@ -243,15 +251,22 @@ sub information {
 
 =head2 is_reportable
 
-Returns true if this status change has to be reported, false otherwise;
+Returns true if this status change has to be reported, false otherwise.
+Which statuses are reported depends on the manufacturer of the instrument
+the run was performed on. For Illumina runs 'qc review pending' and
+'qc complete' statuses are reported. For Element Biosciences and Ultima
+Genomics runs the 'run archived' status is reported.
 
 =cut
 
 sub is_reportable {
   my $self = shift;
- 
-  my $description = $self->description; 
-  return any { $_ eq $description}  ('qc review pending', 'qc complete');
+
+  my $manufacturer =
+    $self->run->instrument_format->manufacturer->name;
+  my $statuses = $REPORTABLE_STATUSES{$manufacturer} || [];
+  my $description = $self->description;
+  return any { $_ eq $description} @{$statuses};
 }
 
 __PACKAGE__->meta->make_immutable;
@@ -289,6 +304,10 @@ Result class definition in DBIx binding for npg tracking database.
 =item DBIx::Class::Core
 
 =item DBIx::Class::InflateColumn::DateTime
+
+=item List::MoreUtils
+
+=item Readonly
 
 =back
 

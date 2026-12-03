@@ -1,6 +1,6 @@
 use strict;
 use warnings;
-use Test::More tests => 9;
+use Test::More tests => 10;
 use Test::Exception;
 use Log::Log4perl qw(:levels);
 use File::Temp qw(tempdir);
@@ -389,6 +389,46 @@ subtest 'test non-Illumina run' => sub {
   my $count;
   lives_ok {$count = $e->process()} 'no error processing four new events';
   is ($count, 0, 'no events processed');
+};
+
+subtest 'run archived event for Illumina, Element and Ultima runs' => sub {
+  plan tests => 7;
+
+  local $ENV{'NPG_CACHED_SAMPLESHEET_FILE'} = 't/data/report/samplesheet_21915.csv';
+
+  my $event_rs = $schema->resultset('Event');
+  my $entity = $schema->resultset('RunStatus')->create({
+    id_user            => 8,
+    id_run_status_dict => $schema->resultset('RunStatusDict')->search(
+      {description => 'run archived'})->next()->id_run_status_dict(),
+    date               => '2017-02-10 10:00:31',
+    iscurrent          => 1,
+    id_run             => $id_run
+  });
+  my $event = $event_rs->create({
+    id_event_type     => $entity2event{'run_status'},
+    description       => 'Some text',
+    entity_id         => $entity->id_run_status(),
+    id_user           => 6,
+  });
+  ok (!$event->notification_sent, 'initially the notification date is not set');
+
+  my $format = $schema->resultset('InstrumentFormat')->find(10);
+  # Four events from previous tests and a new 'run archived' event are
+  # not reported yet. For Illumina only the 'qc complete' event is reported.
+  # For Element Biosciences and Ultima Genomics only the 'run archived'
+  # event is reported.
+  for my $id_manufacturer (10, 21, 22) {
+    $format->update({'id_manufacturer' => $id_manufacturer});
+    my $manufacturer = $format->manufacturer->name;
+    my $e = npg_tracking::report::events->new(dry_run     => 1,
+                                              schema_npg  => $schema,
+                                              schema_mlwh => undef);
+    my $count;
+    lives_ok {$count = $e->process()}
+      "no error processing five new events for $manufacturer run";
+    is ($count, 1, "one event processed for $manufacturer run");
+  }
 };
 
 1;
