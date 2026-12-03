@@ -20,6 +20,11 @@ with qw/ MooseX::Getopt
 our $VERSION = '0';
 
 Readonly::Scalar my $TEMPLATE_DIR => q[data/npg_tracking_email/templates];
+Readonly::Hash my %MANUFACTURERS_MERITING_FOLLOWER_REPORT => {
+  'Illumina' => 1,
+  'Element Biosciences' => 1,
+  'Ultima Genomics' => 1
+};
 
 has 'dry_run' => (
   isa       => 'Bool',
@@ -84,20 +89,24 @@ sub process {
       next;
     }
 
+    # Determine the kind of reporting type for the event
+    # Subscribers get notified for all events, followers get notified when the
+    # event is run-related and in the allowed list of manufacturers.
     my $report_type;
     if ( ($rs_name =~ /Result::Run/xms) && $entity->can('id_run') ) {
       my $id_run = $entity->id_run();
       my $run = $self->schema_npg->resultset('Run')->find($id_run);
       my $manufacturer = $run->instrument_format()->manufacturer->name();
-      if ($manufacturer ne 'Illumina') {
-        # Processing run or run-lane related events requires access to LIMS
-        # data. The latter is available only for Illumina runs.
-        $self->info("Not processing event for non-Illumina run $id_run");
-      } else {
-        if ($entity->can('is_reportable') && $entity->is_reportable()) {
+      if (exists $MANUFACTURERS_MERITING_FOLLOWER_REPORT{$manufacturer}
+          && $entity->can('is_reportable')
+          && $entity->is_reportable()
+        ) {
           $report_type = 'followers';
+        } else {
+        # Processing run or run-lane related events requires access to LIMS
+        # data, that is available only for some platforms.
+        $self->info("Not processing event for $manufacturer run $id_run");
         }
-      }
     } else {
       $report_type = 'subscribers';
     }
@@ -168,7 +177,10 @@ npg_tracking::report::events
  tracking database group 'engineers'.
 
  Run-related emails are sent to users associated with the studies the
- samples on the run belong to.
+ samples on the run belong to. Such emails are sent for Illumina,
+ Element Biosciences and Ultima Genomics runs only. Which run status
+ changes are reported depends on the platform, see the is_reportable
+ method of npg_tracking::Schema::Result::RunStatus.
 
 =head1 SUBROUTINES/METHODS
 

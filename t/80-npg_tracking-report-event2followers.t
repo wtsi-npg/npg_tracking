@@ -1,6 +1,6 @@
 use strict;
 use warnings;
-use Test::More tests => 3;
+use Test::More tests => 5;
 use Test::Exception;
 use Test::Warn;
 use DateTime;
@@ -130,7 +130,7 @@ subtest 'run status qc complete event' => sub {
   is (scalar @{$e->lims}, 8, 'retrieved LIMs object');
   is (scalar @{$e->reports()}, 5, 'five reports will be generated');
 
-  my $subject = 'Study %i: Run 21915 was assigned status "qc complete"';
+  my $subject = 'Study %i: Run %i was assigned status "qc complete"';
 
   my $i = 0;
   foreach my $m (@{$e->reports()}) {
@@ -139,12 +139,82 @@ subtest 'run status qc complete event' => sub {
     my $study_id = (keys %{$info})[0];
     is ($m->get_from(), $report_author, 'email from field');
     is_deeply ($m->get_to(), $info->{$study_id}->{'users'}, 'email to field');
-    is ($m->get_subject(), sprintf($subject, $study_id), 'email subject field');
+    is ($m->get_subject(), sprintf($subject, $study_id, $id_run), 'email subject field');
     if ($i == 4) {
       is($m->get_body(), slurp 't/data/report/report_text_5', 'email body field');
     }
     $i++;
   }
+};
+
+subtest 'run status run archived event for ElemBio run' => sub {
+  plan tests => 6;
+
+  # Element Biosciences run
+  $id_run = 50000;
+
+  # Create a status change and event for this run.
+  my $run_archived_status = $schema->resultset('RunStatus')->create({
+    id_user            => 13,
+    id_run_status_dict => $rsd_rs->search(
+      {description => 'run archived'})->next()->id_run_status_dict(),
+    date               => '2024-02-10 10:00:31',
+    iscurrent          => 1,
+    id_run             => $id_run
+  });
+  my $subject = 'Study %i: Run %i was assigned status "run archived"';
+  my $archived_text = 'Sequencing data for this run has been archived ' .
+    'and should now be available from iRODS';
+
+  # Borrowing the Illumina samplesheet
+  local $ENV{'NPG_CACHED_SAMPLESHEET_FILE'} =  't/data/report/samplesheet_21915.csv';
+
+  my $e = npg_tracking::report::event2followers->new(dry_run           => 1,
+                                                     event_entity      => $run_archived_status,
+                                                     template_dir_path => $template_dir);
+  is ($e->report_short(), 'Run 50000 was assigned status "run archived"', 'short report text');
+  is (scalar @{$e->lims}, 8, 'retrieved LIMs objects for eight (fictional) lanes');
+  is (scalar @{$e->reports()}, 5, 'five reports will be generated');
+  my $m = $e->reports()->[0];
+  is ($m->get_subject(), sprintf($subject, 3298, $id_run), 'email subject field');
+  like ($m->get_body(), qr/\Q$archived_text\E/, 'email body mentions archival');
+  unlike ($m->get_body(), qr/manual QC review/, 'email body does not mention QC review');
+};
+
+subtest 'run status run archived event for Ultima run' => sub {
+  plan tests => 9;
+  # Ultima Genomics run, no lanes, a single run-level LIMs object.
+  $id_run = 50001;
+  my $subject = 'Study %i: Run %i was assigned status "run archived"';
+  my $archived_text = 'Sequencing data for this run has been archived ' .
+    'and should now be available from iRODS';
+  # Borrow Illumina samplesheet
+  local $ENV{'NPG_CACHED_SAMPLESHEET_FILE'} =  't/data/report/samplesheet_21915.csv';
+
+  my $run_archived_status = $schema->resultset('RunStatus')->create({
+    id_user            => 14,
+    id_run_status_dict => $rsd_rs->search(
+      {description => 'run archived'})->next()->id_run_status_dict(),
+    date               => '2024-02-10 10:00:31',
+    iscurrent          => 1,
+    id_run             => $id_run
+  });
+
+  my $e = npg_tracking::report::event2followers->new(dry_run           => 1,
+                                                  event_entity      => $run_archived_status,
+                                                  template_dir_path => $template_dir);
+  is (scalar @{$e->lims}, 1, 'retrieved one LIMs object');
+  is ($e->lims->[0]->position, 1, 'LIMs object for position 1');
+  is (scalar @{$e->reports()}, 2, 'two reports will be generated');
+  my $i = 0;
+  foreach my $m (@{$e->reports()}) {
+    my $info = $expected->[$i];
+    my $study_id = (keys %{$info})[0];
+    is_deeply ($m->get_to(), $info->{$study_id}->{'users'}, 'email to field');
+    is ($m->get_subject(), sprintf($subject, $study_id, $id_run), 'email subject field');
+    like ($m->get_body(), qr/\Q$archived_text\E/, 'email body mentions archival');
+    $i++;
+  }  
 };
 
 1;
