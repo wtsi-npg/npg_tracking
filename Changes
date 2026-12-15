@@ -1,5 +1,7 @@
 LIST OF CHANGES
 
+ - Extend email processing to support Ultimagen and ElemBio instruments
+
 release 107.6.1 (2026-12-02)
  - Update npg_tracking::illumina::run::long_info to support single surface
    NovaSeqX flowcell type
