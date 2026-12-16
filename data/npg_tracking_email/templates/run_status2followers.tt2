@@ -1,4 +1,4 @@
-[% WRAPPER wrapper.tt2 %]
+[% WRAPPER wrapper.tt2 %]Platform: [% event_entity.run.instrument_format.manufacturer.name %]
 [% id_run = event_entity.id_run;
    status_description = event_entity.description;
    event_entity.information %]
@@ -12,6 +12,9 @@ Sequencing and default analysis for this run completed. Run is now pending manua
 [%- END %]
 [%- IF status_description == 'qc complete' -%]
 The manual QC review is complete and your data should now be available from iRODS (see https://ssg-confluence.internal.sanger.ac.uk/display/FARM/iRODS ).
+[%- END %]
+[%- IF status_description == 'run archived' -%]
+Sequencing data for this run has been archived and should now be available from iRODS (see https://ssg-confluence.internal.sanger.ac.uk/display/FARM/iRODS ).
 [%- END %]
 
 NPG page for the run:

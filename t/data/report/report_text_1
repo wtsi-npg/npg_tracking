@@ -1,4 +1,4 @@
-
+Platform: Illumina
 Run 21915 was assigned status "qc review pending" on 2017-02-08 11:49:39 by joe_events
 
 Study 'Cambrige Spring' has samples in the following lanes of this run:
@@ -39,5 +39,5 @@ https://sfweb.internal.sanger.ac.uk:5402/checks/runs/21915
 
 If you have any questions or need further assistance, please feel free to reach out to a Scientific Service Representative at dnap-ssr@sanger.ac.uk.
 
-NPG on behalf of DNA Pipelines
+Genomics Platforms
 
