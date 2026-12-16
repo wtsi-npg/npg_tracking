@@ -1,4 +1,4 @@
-[% WRAPPER wrapper.tt2 %]
+[% WRAPPER wrapper.tt2 %]Platform: [% event_entity.run.instrument_format.manufacturer.name %]
 [% id_run = event_entity.id_run;
    status_description = event_entity.description;
    event_entity.information %]

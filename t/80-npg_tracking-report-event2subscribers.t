@@ -23,7 +23,7 @@ Log::Log4perl->easy_init({layout => '%d %-5p %c - %m%n',
 
 my $footer = 'If you have any questions or need further assistance, ' .
   'please feel free to reach out to a Scientific Service Representative at ' .
-  'dnap-ssr@sanger.ac.uk.' . "\n\n" . 'NPG on behalf of DNA Pipelines';
+  'dnap-ssr@sanger.ac.uk.' . "\n\n" . 'Genomics Platforms';
 
 use_ok ('npg_tracking::report::event2subscribers');
 

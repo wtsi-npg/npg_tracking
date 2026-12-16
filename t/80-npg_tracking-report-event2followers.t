@@ -148,7 +148,7 @@ subtest 'run status qc complete event' => sub {
 };
 
 subtest 'run status run archived event for ElemBio run' => sub {
-  plan tests => 6;
+  plan tests => 7;
 
   # Element Biosciences run
   $id_run = 50000;
@@ -179,10 +179,11 @@ subtest 'run status run archived event for ElemBio run' => sub {
   is ($m->get_subject(), sprintf($subject, 3298, $id_run), 'email subject field');
   like ($m->get_body(), qr/\Q$archived_text\E/, 'email body mentions archival');
   unlike ($m->get_body(), qr/manual QC review/, 'email body does not mention QC review');
+  like ($m->get_body(), qr/Platform: Element Biosciences/, 'email body mentions platform');
 };
 
 subtest 'run status run archived event for Ultima run' => sub {
-  plan tests => 9;
+  plan tests => 11;
   # Ultima Genomics run, no lanes, a single run-level LIMs object.
   $id_run = 50001;
   my $subject = 'Study %i: Run %i was assigned status "run archived"';
@@ -213,8 +214,9 @@ subtest 'run status run archived event for Ultima run' => sub {
     is_deeply ($m->get_to(), $info->{$study_id}->{'users'}, 'email to field');
     is ($m->get_subject(), sprintf($subject, $study_id, $id_run), 'email subject field');
     like ($m->get_body(), qr/\Q$archived_text\E/, 'email body mentions archival');
+    like ($m->get_body(), qr/Platform: Ultima Genomics/, 'email body mentions platform');
     $i++;
-  }  
+  }
 };
 
 1;
